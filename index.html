@@ -7137,7 +7137,7 @@ function rows() {
 function score() {
     const L = rows();
     const o = L.map((r, i) => ({ ...r, i })).sort((a, b) => b.s - a.s || a.i - b.i);
-    return HD + `<div class="sc"><h2>${R.p ? 'برافو! عرفتوا الفيلم! 🎉' : 'مفيش نقاط في الجولة دي'}</h2>${R.p && G.solo ? `<p>الممثّل: ${esc(R.actor)} · اللي عرف: ${esc(R.who)}</p>` : ''}${o.map(r => `<div class="rw ${r.s > r.f ? 'hl' : ''}"><span>${esc(r.n)}</span>${r.s > r.f ? `<small>+${r.s - r.f}</small>` : ''}<em data-f="${r.f}" data-t="${r.s}">${r.f}</em></div>`).join('')}<div style="flex:1"></div><button class="b big" data-a="next">كمل — الدور التالي</button><button class="b n" data-a="end">خلاص خلصنا</button></div>`;
+    return HD + `<div class="sc"><h2>${R.p ? 'برافو! عرفتوا الفيلم! 🎉' : 'مفيش نقاط في الجولة دي'}</h2>${R.p && G.solo ? `<p>الممثّل: ${esc(R.actor)} · اللي عرف: ${esc(R.who)}</p>` : ''}${o.map(r => `<div class="rw ${r.s > r.f ? 'hl' : ''}"><span>${esc(r.n)}</span>${r.s > r.f ? `<small>+${r.s - r.f}</small>` : ''}<em data-f="${r.f}" data-t="${r.s}">${r.f}</em></div>`).join('')}<div style="flex:1"></div><button class="b y" data-a="edit">✏️ تعديل النقط</button><button class="b big" data-a="next">كمل — الدور التالي</button><button class="b n" data-a="end">خلاص خلصنا</button></div>`;
 }
 function countUp() {
     document.querySelectorAll('em[data-t]').forEach(e => {
@@ -7168,6 +7168,16 @@ function fin() {
 // ======================================================================
 // الأحداث (ACT) وتشغيل اللعبة
 // ======================================================================
+function editModal() {
+    const L = G.solo ? G.pl : G.teams;
+    const html = '<h2>تعديل النقط</h2>' + L.map((x, i) => `<div class="rw"><span>${esc(x.n)}</span><button class="b n" style="flex:none;padding:6px 16px" data-a="adj" data-i="${i}" data-d="-1">−</button><em>${x.s}</em><button class="b t" style="flex:none;padding:6px 16px" data-a="adj" data-i="${i}" data-d="1">+</button></div>`).join('') + '<br><button class="b" data-a="edone">تم</button>';
+    const o = $('.ov');
+    if (o) {
+        o.firstChild.innerHTML = html;
+    } else {
+        modal(html);
+    }
+}
 const ACT = {
     th: d => {
         cfg.theme = d.v;
@@ -7278,6 +7288,17 @@ const ACT = {
     },
     next: nextTurn,
     end: () => go('fin'),
+    edit: editModal,
+    adj: d => {
+        const x = (G.solo ? G.pl : G.teams)[+d.i];
+        x.s = Math.max(0, x.s + +d.d);
+        editModal();
+    },
+    edone: () => {
+        const o = $('.ov');
+        o && o.remove();
+        go('score');
+    },
     cheat: () => {
         if (R.done || !R.run) {
             return;
